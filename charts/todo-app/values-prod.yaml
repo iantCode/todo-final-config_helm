@@ -1,0 +1,13 @@
+# prod (네임스페이스 todo-20203109-prod) — 차트 기본값(values.yaml)과의 차이만 적는다
+environment: prod
+
+image:
+  repository: asia-northeast3-docker.pkg.dev/erudite-imprint-336405/an-taeheun-repo/todo-gemini-agent-final
+  tag: "109feac6d1115da1692eefd6c362c87af6e5fbaf@sha256:6e60ab5c77a6eacd3e3c95b6f8664e89470c5eec5f7d86902b56910b0971bab6" # <태그>@sha256:<Digest> 로 고정 — 승격 PR 이 이 한 줄을 교체
+
+service:
+  type: LoadBalancer           # prod 만 외부 공개 (HTTP 80)
+
+resources:
+  limits:
+    memory: 512Mi

@@ -1,0 +1,58 @@
+# applicationset-20203109.yaml  (Final Exam Q6-1)
+#  - list generator : dev · stg · prod → Application todo-20203109-<env>
+#  - source         : 이 Config 저장소의 Helm 차트 charts/todo-app + values-<env>.yaml
+#  - dev · stg      : automated (prune, selfHeal) / prod : 수동 Sync (templatePatch 로 환경별 분기)
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: todo-20203109
+  namespace: argocd
+  labels:
+    student-id: "20203109"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - env: dev
+            auto: true
+          - env: stg
+            auto: true
+          - env: prod
+            auto: false          # prod 는 사람이 수동 Sync
+  template:
+    metadata:
+      name: "todo-20203109-{{.env}}"
+      labels:
+        student-id: "20203109"
+        env: "{{.env}}"
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/iantCode/todo-final-config_helm.git
+        targetRevision: main
+        path: charts/todo-app
+        helm:
+          releaseName: todo-app
+          valueFiles:
+            - "values-{{.env}}.yaml"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "todo-20203109-{{.env}}"
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true
+        managedNamespaceMetadata:
+          labels:
+            student-id: "20203109"
+  templatePatch: |
+    {{- if .auto }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+    {{- end }}
